@@ -102,18 +102,6 @@
       "uk": "Оберіть варіант покупки",
       "en": "Choose a purchase option"
     },
-    "options.baseKits": {
-      "uk": "Базові комплекти (imrad.com.ua)",
-      "en": "Base kits (imrad.com.ua)"
-    },
-    "options.additionalKits": {
-      "uk": "Додаткові комплекти (imrad.com.ua)",
-      "en": "Additional kits (imrad.com.ua)"
-    },
-    "options.altShops": {
-      "uk": "Альтернативні магазини",
-      "en": "Alternative shops"
-    },
     "header.title": {
       "uk": "Отже, ви вирішили придбати Лілку! 🐱",
       "en": "So, you decided to buy Lilka! 🐱"
@@ -134,22 +122,6 @@
       "uk": "Оберіть базовий комплект",
       "en": "Choose a base kit"
     },
-    "product.blue": {
-      "uk": "Синя Лілка",
-      "en": "Blue Lilka"
-    },
-    "product.green": {
-      "uk": "Зелена Лілка",
-      "en": "Green Lilka"
-    },
-    "product.black": {
-      "uk": "Чорна Лілка",
-      "en": "Black Lilka"
-    },
-    "product.red": {
-      "uk": "Червона Лілка",
-      "en": "Red Lilka"
-    },
     "step2.label": {
       "uk": "Крок другий",
       "en": "Step two"
@@ -157,18 +129,6 @@
     "step2.title": {
       "uk": "Додаткові комплекти (за бажанням)",
       "en": "Additional kits (optional)"
-    },
-    "product.battery": {
-      "uk": "Комплект для акумулятора",
-      "en": "Battery kit"
-    },
-    "product.sound": {
-      "uk": "Комплект для звуку",
-      "en": "Sound kit"
-    },
-    "product.imradAll": {
-      "uk": "Всі набори на imrad.com.ua",
-      "en": "All kits on imrad.com.ua"
     },
     "or": {
       "uk": "або",
