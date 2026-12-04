@@ -429,6 +429,44 @@ code {
 .highlight .gp { color: #ffffff; font-weight: 400; }
 .highlight .err { color: #ff0000; border: 0; }
 
+/* ── API signatures (Lua, C++): Keira rows instead of the theme's light boxes ── */
+
+html.writer-html4 .rst-content dl:not(.docutils) > dt,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+    background: var(--lk-surface-2);
+    color: var(--lk-ink);
+    border-top: 2px solid var(--lk-accent-ink);
+}
+
+html.writer-html4 .rst-content dl:not(.docutils) dl:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) dl:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+    background: var(--lk-surface);
+    color: var(--lk-ink);
+    border-left: 2px solid var(--lk-line-strong);
+}
+
+html.writer-html4 .rst-content dl:not(.docutils) > dt .headerlink,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt .headerlink,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) dl:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt .headerlink {
+    color: var(--lk-ink-muted);
+}
+
+/* The theme paints names black, invisible on the dark page */
+html.writer-html4 .rst-content dl:not(.docutils) .descclassname,
+html.writer-html4 .rst-content dl:not(.docutils) .descname,
+html.writer-html4 .rst-content dl:not(.docutils) .sig-name,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descclassname,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .descname,
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) .sig-name,
+.rst-content dl dt .sig-paren {
+    color: var(--lk-ink);
+}
+
+.rst-content dl dt em.property,
+.rst-content dl dt .sig-param {
+    color: var(--lk-ink-muted);
+}
+
 /* ── Notes: Keira's dialog. Warnings and errors: Keira's yellow and red ─ */
 
 .rst-content .admonition,
