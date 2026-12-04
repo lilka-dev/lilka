@@ -41,3 +41,473 @@ wy-nav-side li.toctree-l1.current svg {
 .rst-content table.docutils td, .rst-content table.docutils th, .rst-content table.field-list td, .rst-content table.field-list th, .wy-table td, .wy-table th {
 	padding: 8px;
 }
+
+/* ── Lilka web design guideline ──────────────────────────────────────────
+   The docs look like KeiraOS: a black sidebar like the device screen with
+   the menu's blue and yellow corner flags, the current page on the orange
+   bar with white text, Keira's bitmap fonts for headings and the menu,
+   square boxes, code always on black. Dark is the reference theme; light
+   follows the system. */
+
+/* Keira's own fonts (X11 misc-fixed via u8g2): one font pixel is one CSS
+   pixel at 13, 15 and 20px. Use only at those sizes or whole multiples */
+@font-face { font-family: 'Keira 6x13'; src: url('fonts/Keira-6x13.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Keira 9x15'; src: url('fonts/Keira-9x15.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Keira 10x20'; src: url('fonts/Keira-10x20.woff2') format('woff2'); font-display: swap; }
+
+:root {
+    color-scheme: dark;
+    --lk-page: #000000;
+    --lk-surface: #111111;
+    --lk-surface-2: #1c1c1c;
+    --lk-line: #393c39;
+    --lk-line-strong: #838183;
+    --lk-ink: #ffffff;
+    --lk-ink-muted: #bdbebd;
+    /* Every orange fill takes white text: Keira's #ff6920 deepened to 5.0:1 */
+    --lk-accent: #c8400a;
+    --lk-on-accent: #ffffff;
+    --lk-accent-ink: #ff6920;
+    --lk-link: #00ffff;
+
+    /* The sidebar, code and Keira's dialogs: the same in both themes */
+    --lk-screen-bg: #000000;
+    --lk-screen-ink: #ffffff;
+    --lk-screen-muted: #838183;
+    --lk-screen-bar: #393c39;
+    --lk-dialog-title: #181873;
+    --lk-dialog-body: #206162;
+    --lk-warning: #ffff00;
+    --lk-error: #ff0000;
+    --lk-flag-blue: #0000ff;
+    --lk-flag-yellow: #ffff00;
+    --lk-flag: 48px;
+
+    --lk-font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Ubuntu, sans-serif;
+    --lk-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+    --lk-font-6x13: 'Keira 6x13', ui-monospace, monospace;
+    --lk-font-9x15: 'Keira 9x15', ui-monospace, monospace;
+    --lk-font-10x20: 'Keira 10x20', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --lk-page: #f4f4f0;
+        --lk-surface: #ffffff;
+        --lk-surface-2: #eaeae4;
+        --lk-line: #d5d2d5;
+        --lk-ink: #000000;
+        --lk-ink-muted: #6a696a;
+        --lk-accent-ink: #b84300;
+        --lk-link: #006d75;
+    }
+}
+
+/* Page and text */
+body,
+.wy-body-for-nav,
+.wy-nav-content-wrap,
+.wy-nav-content {
+    background: var(--lk-page);
+    color: var(--lk-ink);
+    font-family: var(--lk-font-sans);
+}
+
+.rst-content h1,
+.rst-content h2,
+.rst-content h3,
+.rst-content h4,
+.rst-content h5,
+.rst-content h6,
+.rst-content .rubric {
+    color: var(--lk-ink);
+    font-weight: 400;
+}
+
+/* Keira 6x13 at 2x, as a Keira menu title */
+.rst-content h1 {
+    font: 26px/40px var(--lk-font-6x13);
+}
+
+/* Keira 10x20, the menu row font */
+.rst-content h2,
+.rst-content .toctree-wrapper > p.caption,
+.rst-content .topic-title {
+    color: var(--lk-ink);
+    font: 20px/24px var(--lk-font-10x20);
+}
+
+/* Keira 9x15, the status bar and dialog font */
+.rst-content h3,
+.rst-content h4,
+.rst-content h5,
+.rst-content h6,
+.rst-content .rubric {
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+a,
+a:visited,
+.rst-content a {
+    color: var(--lk-link);
+}
+
+a:hover {
+    color: var(--lk-link);
+    text-decoration: underline;
+}
+
+::selection {
+    background: var(--lk-accent);
+    color: var(--lk-on-accent);
+}
+
+:focus-visible {
+    outline: 2px solid var(--lk-accent-ink);
+    outline-offset: 2px;
+}
+
+hr,
+.rst-content hr {
+    border-top: 1px solid var(--lk-line);
+}
+
+.wy-breadcrumbs,
+.wy-breadcrumbs li,
+footer,
+.rst-content .figure .caption-text,
+.rst-content figure figcaption {
+    color: var(--lk-ink-muted);
+}
+
+/* ── Sidebar: a Keira screen with the menu's corner flags ─────────────── */
+
+/* The flags wobble exactly as in Keira's Menu::draw:
+     shift = (int8_t)(sin(millis() / 1000.0) * 16)
+     blue   (0, 0) (48 - shift, 0) (0, 48 + shift)
+     yellow (w, 0) (w - 48 - shift, 0) (w, 48 - shift)
+   One sine turn every 2π seconds, in whole pixels. Browsers without
+   @property, sin() or round() keep them still at 48px */
+@property --lk-flag-phase {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@keyframes lk-flag-wobble {
+    to { --lk-flag-phase: 1; }
+}
+
+.wy-nav-side,
+.wy-side-nav-search,
+.wy-nav-top {
+    background-color: var(--lk-screen-bg);
+}
+
+.wy-side-nav-search {
+    position: relative;
+    overflow: hidden;
+    padding-top: 56px;
+}
+
+.wy-side-nav-search::before,
+.wy-side-nav-search::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: calc(var(--lk-flag) + 16px);
+    height: calc(var(--lk-flag) + 16px);
+    pointer-events: none;
+}
+
+.wy-side-nav-search::before {
+    left: 0;
+    background: var(--lk-flag-blue);
+    clip-path: polygon(0 0, var(--lk-flag) 0, 0 var(--lk-flag));
+}
+
+.wy-side-nav-search::after {
+    right: 0;
+    background: var(--lk-flag-yellow);
+    clip-path: polygon(100% 0, calc(100% - var(--lk-flag)) 0, 100% var(--lk-flag));
+}
+
+@supports (width: calc(round(to-zero, sin(1turn) * 16, 1) * 1px)) {
+    .wy-side-nav-search {
+        --lk-flag-phase: 0;
+        --lk-flag-shift: round(to-zero, sin(var(--lk-flag-phase) * 1turn) * 16, 1);
+    }
+
+    .wy-side-nav-search::before {
+        clip-path: polygon(0 0, calc(var(--lk-flag) - var(--lk-flag-shift) * 1px) 0, 0 calc(var(--lk-flag) + var(--lk-flag-shift) * 1px));
+    }
+
+    .wy-side-nav-search::after {
+        clip-path: polygon(100% 0, calc(100% - var(--lk-flag) - var(--lk-flag-shift) * 1px) 0, 100% calc(var(--lk-flag) - var(--lk-flag-shift) * 1px));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .wy-side-nav-search {
+            animation: lk-flag-wobble 6.2832s linear infinite;
+        }
+    }
+}
+
+.wy-side-nav-search input[type=text] {
+    border: 2px solid var(--lk-screen-muted);
+    border-radius: 0;
+    background: var(--lk-screen-bg);
+    color: var(--lk-screen-ink);
+    font-family: var(--lk-font-sans);
+    box-shadow: none;
+}
+
+.wy-side-nav-search > div.version,
+.wy-side-nav-search .wy-dropdown > a,
+.wy-side-nav-search > a {
+    color: var(--lk-screen-muted);
+}
+
+.wy-nav-top a {
+    color: var(--lk-screen-ink);
+    font: 26px/40px var(--lk-font-6x13);
+}
+
+/* Section captions in yellow, as Keira marks data rows */
+.wy-menu-vertical header,
+.wy-menu-vertical p.caption {
+    color: var(--lk-flag-yellow);
+    font: 13px/16px var(--lk-font-6x13);
+    text-transform: uppercase;
+    margin-top: 16px;
+}
+
+/* Menu rows in Keira 9x15 on black; ancestors of the page a step lighter,
+   the page itself on the orange bar */
+.wy-menu-vertical a {
+    color: var(--lk-screen-ink);
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+.wy-menu-vertical a:hover {
+    background-color: var(--lk-screen-bar);
+    color: var(--lk-screen-ink);
+}
+
+.wy-menu-vertical li.current,
+.wy-menu-vertical li.on,
+.wy-menu-vertical li.current ul,
+.wy-menu-vertical li.current li {
+    background: var(--lk-screen-bg);
+}
+
+.wy-menu-vertical li.current a,
+.wy-menu-vertical li.current > a,
+.wy-menu-vertical li.on a,
+.wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a,
+.wy-menu-vertical li.toctree-l3.current > a,
+.wy-menu-vertical li.toctree-l3.current li.toctree-l4 > a,
+.wy-menu-vertical li.toctree-l4.current > a {
+    background: #1c1c1c;
+    color: var(--lk-screen-ink);
+    border: 0;
+    font-weight: 400;
+}
+
+.wy-menu-vertical li.current a:hover,
+.wy-menu-vertical li.on a:hover {
+    background: var(--lk-screen-bar);
+}
+
+.wy-menu-vertical a.current,
+.wy-menu-vertical li.current > a.current,
+.wy-menu-vertical li[class*="toctree-l"].current > a.current {
+    background: var(--lk-accent);
+    color: var(--lk-on-accent);
+}
+
+.wy-menu-vertical li button.toctree-expand,
+.wy-menu-vertical li.current > a button.toctree-expand {
+    color: var(--lk-screen-muted);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.btn {
+    border-radius: 0;
+    box-shadow: none;
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+.rst-footer-buttons .btn.btn-neutral,
+.btn-neutral,
+.btn-neutral:visited {
+    background-color: var(--lk-surface-2) !important;
+    color: var(--lk-ink) !important;
+    border: 2px solid var(--lk-line-strong);
+}
+
+.btn-neutral:hover {
+    background-color: var(--lk-surface) !important;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────── */
+
+.rst-content table.docutils,
+.rst-content table.docutils td,
+.rst-content table.docutils th,
+.wy-table-bordered-all,
+.wy-table-bordered-all td,
+.rst-content table.field-list td,
+.rst-content table.field-list th {
+    border-color: var(--lk-line);
+}
+
+.rst-content table.docutils:not(.field-list) tr:nth-child(2n-1) td,
+.wy-table-odd td,
+.wy-table-striped tr:nth-child(2n-1) td {
+    background-color: var(--lk-surface);
+}
+
+.rst-content table.docutils thead,
+.rst-content table.docutils thead th {
+    background: var(--lk-surface-2);
+    color: var(--lk-ink);
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+/* ── Code: inline in orange, blocks on black with the launcher's colors ─ */
+
+.rst-content code,
+.rst-content tt,
+code {
+    background: var(--lk-surface-2);
+    border: 1px solid var(--lk-line);
+    color: var(--lk-accent-ink);
+    font-family: var(--lk-font-mono);
+}
+
+.rst-content code.literal,
+.rst-content tt.literal {
+    color: var(--lk-accent-ink);
+}
+
+.rst-content div[class^=highlight],
+.rst-content pre.literal-block {
+    border: 0;
+}
+
+.highlight,
+.highlight pre,
+.rst-content pre.literal-block {
+    background: var(--lk-screen-bg);
+    color: var(--lk-screen-ink);
+    font-family: var(--lk-font-mono);
+}
+
+.highlight .hll { background: var(--lk-screen-bar); }
+.highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt,
+.highlight .ow { color: #ffbecd; font-weight: 400; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .dl,
+.highlight .sd, .highlight .se, .highlight .sh, .highlight .si, .highlight .sr, .highlight .ss, .highlight .sx { color: #e6d66a; font-style: normal; }
+.highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .mo, .highlight .il,
+.highlight .no { color: #41b28b; }
+.highlight .nf, .highlight .fm, .highlight .nb, .highlight .bp { color: #f6de7b; font-weight: 400; }
+.highlight .nc, .highlight .nn, .highlight .nd, .highlight .ne, .highlight .nl, .highlight .nt { color: #de71d5; font-weight: 400; }
+.highlight .c, .highlight .c1, .highlight .ch, .highlight .cm, .highlight .cp, .highlight .cpf, .highlight .cs,
+.highlight .go { color: #838183; font-style: normal; }
+.highlight .n, .highlight .na, .highlight .nv, .highlight .nx, .highlight .o, .highlight .p, .highlight .w,
+.highlight .gp { color: #ffffff; font-weight: 400; }
+.highlight .err { color: #ff0000; border: 0; }
+
+/* ── Notes: Keira's dialog. Warnings and errors: Keira's yellow and red ─ */
+
+.rst-content .admonition,
+.rst-content .note,
+.rst-content .hint,
+.rst-content .tip,
+.rst-content .important,
+.rst-content .seealso,
+.rst-content .admonition-todo {
+    background: var(--lk-dialog-body);
+    color: var(--lk-screen-ink);
+}
+
+.rst-content .admonition .admonition-title,
+.rst-content .note .admonition-title,
+.rst-content .hint .admonition-title,
+.rst-content .tip .admonition-title,
+.rst-content .important .admonition-title,
+.rst-content .seealso .admonition-title,
+.rst-content .admonition-todo .admonition-title {
+    background: var(--lk-dialog-title);
+    color: var(--lk-screen-ink);
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+.rst-content .admonition a,
+.rst-content .note a,
+.rst-content .hint a,
+.rst-content .tip a,
+.rst-content .important a,
+.rst-content .seealso a {
+    color: #00ffff;
+}
+
+.rst-content .admonition code,
+.rst-content .note code,
+.rst-content .hint code,
+.rst-content .tip code,
+.rst-content .important code,
+.rst-content .seealso code {
+    background: var(--lk-screen-bg);
+    border-color: var(--lk-screen-bg);
+    color: #ffffff;
+}
+
+.rst-content .warning,
+.rst-content .caution,
+.rst-content .attention {
+    background: var(--lk-surface);
+    color: var(--lk-ink);
+    border: 2px solid var(--lk-warning);
+}
+
+.rst-content .warning .admonition-title,
+.rst-content .caution .admonition-title,
+.rst-content .attention .admonition-title {
+    background: var(--lk-warning);
+    color: #000000;
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+.rst-content .danger,
+.rst-content .error {
+    background: var(--lk-surface);
+    color: var(--lk-ink);
+    border: 2px solid var(--lk-error);
+}
+
+.rst-content .danger .admonition-title,
+.rst-content .error .admonition-title {
+    background: var(--lk-error);
+    color: #000000;
+    font: 15px/20px var(--lk-font-9x15);
+}
+
+/* ── sphinx-design cards and buttons, square ─────────────────────────── */
+
+.sd-card,
+.sd-btn,
+.sd-badge {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.sd-card {
+    background-color: var(--lk-surface) !important;
+    border-color: var(--lk-line) !important;
+    color: var(--lk-ink);
+}
