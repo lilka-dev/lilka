@@ -153,6 +153,13 @@ a:visited,
     color: var(--lk-link);
 }
 
+/* Headings that link back to the contents keep the heading color
+   (the theme greys them, unreadable on black) */
+.rst-content .toc-backref,
+.rst-content .toc-backref:visited {
+    color: inherit;
+}
+
 a:hover {
     color: var(--lk-link);
     text-decoration: underline;
