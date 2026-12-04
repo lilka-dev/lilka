@@ -1,0 +1,508 @@
+/* lilka.dev follows the Lilka web design guideline: it looks like KeiraOS.
+   Black screen, square shapes, Keira's bitmap fonts, the menu's blue and
+   yellow corner flags in the header, the orange bar on whatever is selected.
+   Dark is the reference theme; light follows the system. Used by / and /shop. */
+
+/* Keira's own fonts (X11 misc-fixed via u8g2): one font pixel is one CSS pixel
+   at 13, 15 and 20px. Use only at those sizes or whole multiples */
+@font-face { font-family: 'Keira 6x13'; src: url('/static/fonts/Keira-6x13.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Keira 9x15'; src: url('/static/fonts/Keira-9x15.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Keira 10x20'; src: url('/static/fonts/Keira-10x20.woff2') format('woff2'); font-display: swap; }
+
+:root {
+    color-scheme: dark;
+    --page: #000000;
+    --surface: #111111;
+    --surface-2: #1c1c1c;
+    --line: #393c39;
+    --line-strong: #838183;
+    --ink: #ffffff;
+    --ink-muted: #bdbebd;
+    /* Every orange fill takes white text: Keira's #ff6920 deepened to 5.0:1 */
+    --accent: #c8400a;
+    --on-accent: #ffffff;
+    --accent-ink: #ff6920;
+    --link: #00ffff;
+
+    /* Screens stay black in both themes */
+    --screen-bg: #000000;
+    --screen-ink: #ffffff;
+    --screen-muted: #838183;
+    --screen-bar: #393c39;
+    --flag-blue: #0000ff;
+    --flag-yellow: #ffff00;
+    --flag: 48px;
+
+    --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Ubuntu, sans-serif;
+    --font-6x13: 'Keira 6x13', ui-monospace, monospace;
+    --font-9x15: 'Keira 9x15', ui-monospace, monospace;
+    --font-10x20: 'Keira 10x20', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --page: #f4f4f0;
+        --surface: #ffffff;
+        --surface-2: #eaeae4;
+        --line: #d5d2d5;
+        --ink: #000000;
+        --ink-muted: #6a696a;
+        --accent-ink: #b84300;
+        --link: #006d75;
+    }
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/24px var(--font-sans);
+}
+
+a { color: var(--link); }
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+}
+
+/* ── Header: Keira's status strip, black in both themes ───────────────── */
+
+/* The flags wobble exactly as in Keira's Menu::draw:
+     shift = (int8_t)(sin(millis() / 1000.0) * 16)
+     blue   (0, 0) (48 - shift, 0) (0, 48 + shift)
+     yellow (w, 0) (w - 48 - shift, 0) (w, 48 - shift)
+   One sine turn every 2π seconds, in whole pixels. Browsers without
+   @property, sin() or round() keep them still at 48px */
+@property --flag-phase {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@keyframes flag-wobble {
+    to { --flag-phase: 1; }
+}
+
+.lk-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 48px;
+    padding: 0 calc(var(--flag) + 8px);
+    background: var(--screen-bg);
+    color: var(--screen-ink);
+}
+
+.corner-flag {
+    position: absolute;
+    top: 0;
+    width: calc(var(--flag) + 16px);
+    height: calc(var(--flag) + 16px);
+    pointer-events: none;
+}
+
+.corner-flag-blue {
+    left: 0;
+    background: var(--flag-blue);
+    clip-path: polygon(0 0, var(--flag) 0, 0 var(--flag));
+}
+
+.corner-flag-yellow {
+    right: 0;
+    background: var(--flag-yellow);
+    clip-path: polygon(100% 0, calc(100% - var(--flag)) 0, 100% var(--flag));
+}
+
+@supports (width: calc(round(to-zero, sin(1turn) * 16, 1) * 1px)) {
+    .lk-header {
+        --flag-phase: 0;
+        --flag-shift: round(to-zero, sin(var(--flag-phase) * 1turn) * 16, 1);
+    }
+
+    .corner-flag-blue {
+        clip-path: polygon(0 0, calc(var(--flag) - var(--flag-shift) * 1px) 0, 0 calc(var(--flag) + var(--flag-shift) * 1px));
+    }
+
+    .corner-flag-yellow {
+        clip-path: polygon(100% 0, calc(100% - var(--flag) - var(--flag-shift) * 1px) 0, 100% calc(var(--flag) - var(--flag-shift) * 1px));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .lk-header {
+            animation: flag-wobble 6.2832s linear infinite;
+        }
+    }
+}
+
+.lk-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--screen-ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.lk-brand img {
+    width: 24px;
+    height: 24px;
+}
+
+/* Keira 6x13 at 2x, as a Keira menu title */
+.lk-brand-name {
+    font: 26px/40px var(--font-6x13);
+}
+
+.lk-crumb {
+    color: var(--screen-muted);
+    font: 15px/20px var(--font-9x15);
+    white-space: nowrap;
+}
+
+.lk-header .grow { flex: 1; }
+
+.lang-switch {
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--flag-yellow);
+    font: 13px/16px var(--font-6x13);
+    cursor: pointer;
+}
+
+.lang-switch:hover { background: var(--screen-bar); }
+
+/* ── Page ─────────────────────────────────────────────────────────────── */
+
+.page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 48px 32px 32px;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────── */
+
+/* Text on the left, the photo on the right; stacked on narrow screens */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+        "badge   image"
+        "title   image"
+        "sub     image"
+        "actions image";
+    align-content: center;
+    column-gap: 48px;
+    margin-bottom: 64px;
+}
+
+.hero-badge { grid-area: badge; justify-self: start; }
+.hero h1 { grid-area: title; }
+.hero .subtitle { grid-area: sub; }
+.hero-actions { grid-area: actions; }
+.hero-image { grid-area: image; align-self: center; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    color: var(--ink-muted);
+    font: 13px/16px var(--font-6x13);
+}
+
+.hero-badge .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-ink);
+}
+
+/* Keira 6x13 at 8x: whole pixels only */
+.hero h1 {
+    font: 104px/104px var(--font-6x13);
+    font-weight: 400;
+    margin-bottom: 16px;
+}
+
+.hero h1 .accent { color: var(--accent-ink); }
+
+.subtitle {
+    max-width: 30em;
+    color: var(--ink-muted);
+    font-size: 18px;
+    line-height: 28px;
+    margin-bottom: 24px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 2px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 15px/20px var(--font-9x15);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn svg { width: 18px; height: 18px; }
+.btn:hover { background: var(--surface); }
+
+/* The one primary action of the page */
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.btn-primary:hover { background: var(--accent); filter: brightness(1.1); }
+
+.hero-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+}
+
+/* ── Link lists: Keira menu rows, the orange bar on the one in focus ───── */
+
+.section { margin-bottom: 48px; }
+
+.section-title {
+    margin-bottom: 12px;
+    color: var(--ink);
+    font: 20px/24px var(--font-10x20);
+}
+
+.cards-featured,
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.card,
+.card-featured,
+.info-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.info-card + .info-card { margin-top: 8px; }
+
+.card:hover,
+.card-featured:hover,
+.info-card:hover,
+.card:focus-visible,
+.card-featured:focus-visible,
+.info-card:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+/* Icons sit on a small black screen in both themes */
+.card-icon,
+.info-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--screen-bg);
+    color: var(--screen-ink);
+}
+
+.card-icon svg,
+.info-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.card-body,
+.info-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.card-label,
+.info-title {
+    font: 20px/24px var(--font-10x20);
+}
+
+.card-desc,
+.info-desc {
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.card:hover .card-desc,
+.card-featured:hover .card-desc,
+.info-card:hover .info-desc,
+.card:focus-visible .card-desc,
+.card-featured:focus-visible .card-desc,
+.info-card:focus-visible .info-desc {
+    color: var(--on-accent);
+}
+
+.card-arrow,
+.info-arrow {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+.card-arrow svg,
+.info-arrow svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+
+.footer {
+    padding: 24px 0 8px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted);
+    font: 13px/16px var(--font-6x13);
+    text-align: center;
+}
+
+.footer p + p { margin-top: 8px; }
+
+/* ── Shop ─────────────────────────────────────────────────────────────── */
+
+.shop-header { margin-bottom: 40px; }
+
+.shop-header h1 {
+    margin-bottom: 16px;
+    font: 26px/40px var(--font-6x13);
+    font-weight: 400;
+}
+
+.shop-header p { color: var(--ink-muted); max-width: 46em; }
+
+.shop-section { margin-bottom: 40px; }
+
+.section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: var(--ink-muted);
+    font: 13px/16px var(--font-6x13);
+    text-transform: uppercase;
+}
+
+.section-label .step {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.shop-section h2 {
+    margin-bottom: 16px;
+    font: 20px/24px var(--font-10x20);
+    font-weight: 400;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.product-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.product-name {
+    padding: 8px 12px 12px;
+    font: 15px/20px var(--font-9x15);
+}
+
+.product-card:hover,
+.product-card:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.divider {
+    height: 1px;
+    margin: 8px 0 40px;
+    background: var(--line);
+}
+
+/* ── Narrow screens ───────────────────────────────────────────────────── */
+
+@media (max-width: 860px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "badge" "title" "sub" "actions" "image";
+        row-gap: 0;
+    }
+
+    .hero-image { margin-top: 32px; }
+    .cards-featured, .cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .page { padding: 32px 16px 24px; }
+
+    /* Keira 6x13 at 4x */
+    .hero h1 { font-size: 52px; line-height: 52px; }
+
+    /* Keira 9x15 leaves room for the controls on a phone */
+    .lk-brand-name { font: 15px/20px var(--font-9x15); }
+    .lk-crumb { display: none; }
+}

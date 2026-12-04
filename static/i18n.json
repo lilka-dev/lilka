@@ -95,16 +95,16 @@
       "en": "Shop"
     },
     "options.label": {
-      "uk": "🛒 Де купити",
-      "en": "🛒 Where to buy"
+      "uk": "Де купити",
+      "en": "Where to buy"
     },
     "options.title": {
       "uk": "Оберіть варіант покупки",
       "en": "Choose a purchase option"
     },
     "header.title": {
-      "uk": "Отже, ви вирішили придбати Лілку! 🐱",
-      "en": "So, you decided to buy Lilka! 🐱"
+      "uk": "Отже, ви вирішили придбати Лілку!",
+      "en": "So, you decided to buy Lilka!"
     },
     "header.p1": {
       "uk": "Лілка складається з декількох окремих наборів. Що таке Лілка? Повний опис проєкту та всю документацію <a href=\"https://docs.lilka.dev/uk/latest/about/\" data-umami-event=\"click-about-docs\">ви можете прочитати тут</a>. Відео, з якого <a href=\"https://www.youtube.com/watch?v=6Tz70vqRrs0\" data-umami-event=\"click-intro-video\">все почалось</a>.",
@@ -135,8 +135,8 @@
       "en": "or"
     },
     "altShop.label": {
-      "uk": "🛒 Альтернативні магазини",
-      "en": "🛒 Alternative shops"
+      "uk": "Альтернативні магазини",
+      "en": "Alternative shops"
     },
     "altShop.title": {
       "uk": "Інші місця, де можна придбати Лілку",
@@ -175,8 +175,8 @@
       "en": "Step-by-step guide with photos and video"
     },
     "diy.label": {
-      "uk": "🛠️ Для мейкерів",
-      "en": "🛠️ For makers"
+      "uk": "Для мейкерів",
+      "en": "For makers"
     },
     "diy.title": {
       "uk": "Хочете зробити все з нуля?",
@@ -199,8 +199,8 @@
       "en": "Full list of required components"
     },
     "community.label": {
-      "uk": "💬 Спільнота",
-      "en": "💬 Community"
+      "uk": "Спільнота",
+      "en": "Community"
     },
     "community.title": {
       "uk": "Питання? Проблеми? Побажання?",

@@ -27,7 +27,7 @@ function detectInitialLanguage() {
 
 function setSwitchButtonState(button, lang) {
   if (!button) return;
-  button.textContent = lang === 'uk' ? '🇬🇧 EN' : '🇺🇦 UA';
+  button.textContent = lang === 'uk' ? 'ENG' : 'УКР';
   button.setAttribute(
       'aria-label',
       lang === 'uk' ? 'Switch language to English' :

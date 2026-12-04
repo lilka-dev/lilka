@@ -5,465 +5,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="meta.title">Купити Лілку</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/lilka.css">
+    <meta name="color-scheme" content="dark light">
     <link rel="icon" href="/static/favicon.ico" />
     <script defer src="https://cloud.umami.is/script.js" data-website-id="7e4d30f0-c8fd-43e9-a263-5bee8fe4448c"></script>
 
 
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        :root {
-            --color-bg: #0a0a0f;
-            --color-surface: rgba(255, 255, 255, 0.04);
-            --color-surface-hover: rgba(255, 255, 255, 0.08);
-            --color-border: rgba(255, 255, 255, 0.08);
-            --color-border-hover: rgba(255, 255, 255, 0.16);
-            --color-text: #f0f0f5;
-            --color-text-muted: #8888a0;
-            --color-accent: #7c5cff;
-            --color-accent-glow: rgba(124, 92, 255, 0.4);
-            --color-green: #22c55e;
-            --color-pink: #ec4899;
-            --color-cyan: #06b6d4;
-            --radius-lg: 1rem;
-            --radius-xl: 1.25rem;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            min-height: 100vh;
-            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--color-bg);
-            color: var(--color-text);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* ── Animated background ── */
-        .bg-gradient {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .bg-gradient .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(100px);
-            opacity: 0.25;
-            animation: float 20s ease-in-out infinite;
-        }
-
-        .bg-gradient .orb:nth-child(1) {
-            width: 500px; height: 500px;
-            background: var(--color-green);
-            top: -15%; left: -5%;
-            animation-delay: 0s;
-        }
-
-        .bg-gradient .orb:nth-child(2) {
-            width: 400px; height: 400px;
-            background: var(--color-accent);
-            bottom: -10%; right: -5%;
-            animation-delay: -7s;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(60px, -40px) scale(1.1); }
-            66% { transform: translate(-40px, 30px) scale(0.95); }
-        }
-
-        .bg-gradient::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-            opacity: 0.5;
-        }
-
-        /* ── Layout ── */
-        .page {
-            position: relative;
-            z-index: 1;
-            max-width: 860px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem 4rem;
-        }
-
-        /* ── Navigation ── */
-        .nav {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1.5rem 0;
-            margin-bottom: 2rem;
-            animation: fadeUp 0.5s ease-out both;
-        }
-
-        .nav a {
-            color: var(--color-text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        .nav a:hover {
-            color: var(--color-text);
-        }
-
-        .nav .sep {
-            color: var(--color-text-muted);
-            opacity: 0.4;
-        }
-
-        .nav .current {
-            color: var(--color-text);
-        }
-
-        .lang-switch {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            z-index: 20;
-            background: var(--color-surface);
-            color: var(--color-text);
-            border: 1px solid var(--color-border);
-            border-radius: 999px;
-            padding: 0.45rem 0.8rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            backdrop-filter: blur(12px);
-        }
-
-        .lang-switch:hover {
-            background: var(--color-surface-hover);
-            border-color: var(--color-border-hover);
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Header banner ── */
-        .shop-header {
-            text-align: center;
-            padding: 3rem 0;
-            animation: fadeUp 0.6s ease-out both;
-        }
-
-        .shop-header img {
-            max-width: 420px;
-            width: 100%;
-            height: auto;
-            border-radius: var(--radius-xl);
-            margin-bottom: 2rem;
-        }
-
-        .shop-header h1 {
-            font-size: clamp(1.8rem, 5vw, 2.5rem);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            margin-bottom: 1rem;
-        }
-
-        .shop-header p {
-            color: var(--color-text-muted);
-            font-size: 1.05rem;
-            line-height: 1.7;
-            max-width: 560px;
-            margin: 0 auto;
-        }
-
-        .shop-header p a {
-            color: var(--color-accent);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .shop-header p a:hover {
-            text-decoration: underline;
-        }
-
-        /* ── Sections ── */
-        .shop-section {
-            margin-top: 3rem;
-            animation: fadeUp 0.6s ease-out both;
-        }
-
-        .shop-section:nth-child(3) { animation-delay: 0.1s; }
-        .shop-section:nth-child(4) { animation-delay: 0.15s; }
-        .shop-section:nth-child(5) { animation-delay: 0.2s; }
-        .shop-section:nth-child(6) { animation-delay: 0.25s; }
-        .shop-section:nth-child(7) { animation-delay: 0.3s; }
-
-        .section-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--color-accent);
-            margin-bottom: 0.75rem;
-        }
-
-        .section-label .step {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 24px; height: 24px;
-            border-radius: 8px;
-            background: var(--color-accent);
-            color: #fff;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-
-        .shop-section h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1.25rem;
-            letter-spacing: -0.01em;
-        }
-
-        .shop-section p {
-            color: var(--color-text-muted);
-            font-size: 1rem;
-            line-height: 1.7;
-        }
-
-        .shop-section p a {
-            color: var(--color-accent);
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .shop-section p a:hover {
-            text-decoration: underline;
-        }
-
-        /* ── Product cards ── */
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-            gap: 1rem;
-        }
-
-        .product-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 1.25rem;
-            border-radius: var(--radius-xl);
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            backdrop-filter: blur(16px);
-            text-decoration: none;
-            color: var(--color-text);
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .product-card:hover {
-            background: var(--color-surface-hover);
-            border-color: var(--color-border-hover);
-            transform: translateY(-6px);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
-        }
-
-        .product-card img {
-            width: 100%;
-            height: auto;
-            border-radius: 0.75rem;
-            margin-bottom: 1rem;
-            aspect-ratio: 1;
-            object-fit: cover;
-        }
-
-        .product-card .product-name {
-            font-size: 0.95rem;
-            font-weight: 600;
-            line-height: 1.4;
-        }
-
-        .product-card.blue:hover  { border-color: rgba(59, 130, 246, 0.4); box-shadow: 0 16px 48px rgba(59, 130, 246, 0.1); }
-        .product-card.green:hover { border-color: rgba(34, 197, 94, 0.4); box-shadow: 0 16px 48px rgba(34, 197, 94, 0.1); }
-        .product-card.black:hover { border-color: rgba(148, 163, 184, 0.4); box-shadow: 0 16px 48px rgba(148, 163, 184, 0.1); }
-        .product-card.red:hover   { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 16px 48px rgba(239, 68, 68, 0.1); }
-
-        /* ── Or-divider ── */
-        .or-divider {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            margin: 2.5rem 0 0;
-            color: var(--color-text-muted);
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
-
-        .or-divider::before,
-        .or-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--color-border);
-        }
-
-        /* ── Info cards ── */
-        .info-card {
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            padding: 1.5rem;
-            border-radius: var(--radius-xl);
-            background: var(--color-surface);
-            border: 1px solid var(--color-border);
-            backdrop-filter: blur(16px);
-            text-decoration: none;
-            color: var(--color-text);
-            transition: all 0.3s ease;
-            margin-top: 1rem;
-        }
-
-        .info-card:hover {
-            background: var(--color-surface-hover);
-            border-color: var(--color-border-hover);
-            transform: translateY(-2px);
-        }
-
-        .info-card .info-icon {
-            width: 48px; height: 48px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            background: linear-gradient(135deg, var(--color-accent), #9b7bff);
-        }
-
-        .info-card .info-icon svg {
-            width: 24px; height: 24px;
-        }
-
-        .info-card .info-icon.green { background: linear-gradient(135deg, var(--color-green), #16a34a); }
-        .info-card .info-icon.purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
-        .info-card .info-icon.blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-        .info-card .info-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
-
-        .info-card .info-body {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .info-card .info-title {
-            font-weight: 600;
-            font-size: 1rem;
-            margin-bottom: 0.2rem;
-        }
-
-        .info-card .info-desc {
-            font-size: 0.85rem;
-            color: var(--color-text-muted);
-        }
-
-        .info-card .info-arrow {
-            color: var(--color-text-muted);
-            flex-shrink: 0;
-            transition: transform 0.25s ease, color 0.25s ease;
-        }
-
-        .info-card .info-arrow svg {
-            width: 18px; height: 18px;
-        }
-
-        .info-card:hover .info-arrow {
-            transform: translateX(4px);
-            color: var(--color-text);
-        }
-
-        /* ── Divider ── */
-        .divider {
-            height: 1px;
-            background: var(--color-border);
-            margin: 3rem 0 0;
-        }
-
-        /* ── Footer ── */
-        .footer {
-            margin-top: 3rem;
-            text-align: center;
-            color: var(--color-text-muted);
-            font-size: 0.85rem;
-        }
-
-        .footer a {
-            color: var(--color-accent);
-            text-decoration: none;
-        }
-
-        .footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 640px) {
-            .page {
-                padding: 1rem 1rem 3rem;
-            }
-
-            .product-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .shop-header {
-                padding: 2rem 0;
-            }
-        }
-    </style>
 </head>
 
 <body data-i18n-page="shop">
 
-    <div class="bg-gradient">
-        <div class="orb"></div>
-        <div class="orb"></div>
-    </div>
+    <!-- Keira's status strip: the menu's corner flags, the mark, where you are, the language -->
+    <header class="lk-header">
+        <span class="corner-flag corner-flag-blue" aria-hidden="true"></span>
+        <span class="corner-flag corner-flag-yellow" aria-hidden="true"></span>
+        <a class="lk-brand" href="/" data-umami-event="click-nav-home"><img src="/static/lilka-mark-48.png" width="24" height="24" alt=""><span class="lk-brand-name">Лілка</span></a>
+        <span class="lk-crumb">/ <span data-i18n="nav.current">Магазин</span></span>
+        <span class="grow"></span>
+        <button type="button" class="lang-switch" data-lang-switch aria-label="Switch language">ENG</button>
+    </header>
 
     <div class="page">
 
-        <!-- Navigation -->
-        <nav class="nav">
-            <a href="/" data-umami-event="click-nav-home" data-i18n="nav.home">← Лілка</a>
-            <span class="sep">/</span>
-            <span class="current" data-i18n="nav.current">Магазин</span>
-            <button type="button" class="lang-switch" data-lang-switch aria-label="Switch language">🇬🇧 EN</button>
-        </nav>
-
         <!-- Header -->
         <div class="shop-header">
-            <h1 data-i18n="header.title">Отже, ви вирішили придбати Лілку! 🐱</h1>
+            <h1 data-i18n="header.title">Отже, ви вирішили придбати Лілку!</h1>
             <p data-i18n-html="header.p1">
                 Лілка складається з декількох окремих наборів.
                 Що таке Лілка? Повний опис проєкту та всю документацію <a href="https://docs.lilka.dev/uk/latest/about/" data-umami-event="click-about-docs">ви можете прочитати тут</a>.
@@ -476,7 +42,7 @@
 
         <!-- All purchase options -->
         <div class="shop-section">
-            <div class="section-label" data-i18n="options.label">🛒 Де купити</div>
+            <div class="section-label" data-i18n="options.label">Де купити</div>
             <h2 data-i18n="options.title">Оберіть варіант покупки</h2>
 
             <!-- Shops -->
@@ -494,7 +60,7 @@
                     <span class="product-name" data-i18n="product.radiokitSoldered">Готова (запаяна) на radio-kit.com</span>
                 </a>
                 <a href="https://www.ebay.com/itm/157693401242" class="product-card" data-umami-event="click-product-ebay">
-                    <img src="./ebay_logo.svg" alt="Лілка на eBay" style="object-fit: contain; background: #fff; padding: 1rem;" />
+                    <img src="./ebay_logo.svg" alt="Лілка на eBay" style="object-fit: contain; background: #fff; padding: 16px;" />
                     <span class="product-name" data-i18n="product.ebay">Лілка на eBay (міжнародна доставка)</span>
                 </a>
             </div>
@@ -522,7 +88,7 @@
 
         <!-- DIY section -->
         <div class="shop-section">
-            <div class="section-label" data-i18n="diy.label">🛠️ Для мейкерів</div>
+            <div class="section-label" data-i18n="diy.label">Для мейкерів</div>
             <h2 data-i18n="diy.title">Хочете зробити все з нуля?</h2>
             <a href="https://github.com/and3rson/lilka/tree/main/hardware/v2/v23" class="info-card" data-umami-event="click-pcb-schematics">
                 <div class="info-icon purple">
@@ -552,7 +118,7 @@
 
         <!-- Community -->
         <div class="shop-section">
-            <div class="section-label" data-i18n="community.label">💬 Спільнота</div>
+            <div class="section-label" data-i18n="community.label">Спільнота</div>
             <h2 data-i18n="community.title">Питання? Проблеми? Побажання?</h2>
             <a href="https://discord.gg/ycmaz4vnbs" class="info-card" data-umami-event="click-discord">
                 <div class="info-icon orange">
