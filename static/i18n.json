@@ -1,5 +1,9 @@
 {
   "home": {
+    "brand.name": {
+      "uk": "Лілка",
+      "en": "Lilka"
+    },
     "meta.title": {
       "uk": "Лілка — DIY-консоль для ентузіастів",
       "en": "Lilka — DIY Console for Enthusiasts"
@@ -86,6 +90,10 @@
     }
   },
   "shop": {
+    "brand.name": {
+      "uk": "Лілка",
+      "en": "Lilka"
+    },
     "meta.title": {
       "uk": "Купити Лілку",
       "en": "Buy Lilka"
