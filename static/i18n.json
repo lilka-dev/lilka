@@ -12,6 +12,10 @@
       "uk": "DIY-консоль на базі ESP32-S3",
       "en": "DIY console based on ESP32-S3"
     },
+    "hero.title": {
+      "uk": "Лілка <span class=\"accent\">v2</span>",
+      "en": "Lilka <span class=\"accent\">V2</span>"
+    },
     "hero.subtitle": {
       "uk": "Українська open-source консоль для навчання, творчості та розваг. Збери, запрограмуй, грай!",
       "en": "Ukrainian open-source console for learning, creativity, and fun. Build it, code it, play it!"
